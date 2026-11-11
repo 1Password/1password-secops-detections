@@ -1,3 +1,5 @@
+[![EventTypes](https://img.shields.io/badge/docs-1password_event_types-blue)][eventtypes]
+
 # 1Password OOTB Detection Rules
 
 Out-of-the-box detection rules for 1Password Events API v3 and the Unified Audit Log, written and maintained by the 1Password Security Operations team.
@@ -52,3 +54,5 @@ Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in this crate by you, as defined in the Apache-2.0 license, shall
 be dual licensed as above, without any additional terms or conditions.
 </sub>
+
+[eventtypes]: https://www.1password.dev/events-api/audit-events#read-an-event-object
