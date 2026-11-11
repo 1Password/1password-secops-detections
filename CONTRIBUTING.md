@@ -1,0 +1,101 @@
+# Contributing to 1Password OOTB Detection Rules
+
+Thanks for your interest in improving these rules. The most useful contributions are reports of false positives or gaps in coverage, and new or improved rules for 1Password Events API v3 data.
+
+All submissions are reviewed by the 1Password Security Operations team. We may decline a rule that's too noisy, duplicates an existing rule, or depends on a single environment.
+
+## Reporting a false positive or a gap
+
+Open an issue and describe:
+
+- The rule, by title or file name
+- What triggered it, or what it missed
+- The relevant event fields, with any sensitive data removed
+
+## Adding or changing a rule
+
+### 1. Start from an existing rule
+
+Copy a rule from `rules/` that's close to what you want, or from `rules-placeholder/` if your rule needs environment-specific values.
+
+### 2. Write the rule
+
+Every rule follows the [Sigma specification](https://sigmahq.io/docs/basics/rules.html) and uses this logsource:
+
+```yaml
+logsource:
+  product: 1password
+  service: audit
+```
+
+- **Use the raw Events API v3 field names**, such as `action`, `category`, `actor.email`, and `context.location.ip_address`, not names your SIEM adds at ingest.
+- **Generate a new UUID** for the `id` of a new rule. Keep the existing `id` when you change a rule.
+- **Set `status: experimental`** on new rules. Maintainers update the status as a rule proves itself.
+- **Tag with current MITRE ATT&CK IDs**, using the `attack.` prefix SigmaHQ uses.
+- **Fill in `falsepositives`** with the benign activity you expect the rule to match.
+- **Use a placeholder** (for example `%sensitive_vault_ids%` with the `|expand` modifier) for any value that's specific to one organization, and put the rule in `rules-placeholder/`.
+
+### 3. Validate the rule
+
+```bash
+sigma check rules/
+sigma convert -t <your-backend> rules/<your-rule>.yml
+```
+
+If you can, test the converted query against real Events API v3 data in your own SIEM before you open a pull request.
+
+### 4. Open a pull request
+
+Keep each pull request to one rule, or one closely related set of rules. Say what the rule detects, why it matters, and how you tested it.
+
+## What makes a good rule
+
+### Do
+
+- **Detect one behavior well.** A rule with a clear purpose is easier to tune and to trust.
+- **Explain the threat** in the `description`, in a sentence or two.
+- **Think about volume.** A rule that fires on routine admin work will get turned off.
+
+### Don't
+
+- **Don't include real data.** No real email addresses, IP addresses, vault IDs, item IDs, or account details, even in comments or examples.
+- **Don't depend on one environment.** If a rule needs your organization's values, use a placeholder.
+- **Don't change a rule's `id`** when you edit it.
+
+## Sign your commits
+
+To get your PR merged, we require you to sign your commits. There are three options you can choose from.
+
+### Sign commits with 1Password
+
+You can sign commits using 1Password, which lets you sign commits with biometrics without the signing key leaving the local 1Password process.
+
+Learn how to use [1Password to sign your commits](https://developer.1password.com/docs/ssh/git-commit-signing/).
+
+### Sign commits with ssh-agent
+
+Follow the steps below to set up commit signing with `ssh-agent`:
+
+1. [Generate an SSH key and add it to ssh-agent](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
+2. [Add the SSH key to your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)
+3. [Configure git to use your SSH key for commits signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key#telling-git-about-your-ssh-key)
+
+### Sign commits with gpg
+
+Follow the steps below to set up commit signing with `gpg`:
+
+1. [Generate a GPG key](https://docs.github.com/en/authentication/managing-commit-signature-verification/generating-a-new-gpg-key)
+2. [Add the GPG key to your GitHub account](https://docs.github.com/en/authentication/managing-commit-signature-verification/adding-a-gpg-key-to-your-github-account)
+3. [Configure git to use your GPG key for commits signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key#telling-git-about-your-gpg-key)
+
+## Licensing of contributions
+
+[Legal to provide, DET-1411: how contributions are licensed, and whether contributors need to agree to anything before a PR is merged.]
+
+## Code of Conduct
+
+All submissions and interactions are subject to 1Password's [Code of Conduct](https://developer.1password.com/code-of-conduct/).
+
+## Questions?
+
+Open an issue if you're unsure whether a rule fits or how to write it. We'd rather help you shape a good rule than have you not contribute at all.
