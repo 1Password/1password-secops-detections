@@ -88,10 +88,6 @@ Follow the steps below to set up commit signing with `gpg`:
 2. [Add the GPG key to your GitHub account](https://docs.github.com/en/authentication/managing-commit-signature-verification/adding-a-gpg-key-to-your-github-account)
 3. [Configure git to use your GPG key for commits signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key#telling-git-about-your-gpg-key)
 
-## Licensing of contributions
-
-[Legal to provide, DET-1411: how contributions are licensed, and whether contributors need to agree to anything before a PR is merged.]
-
 ## Code of Conduct
 
 All submissions and interactions are subject to 1Password's [Code of Conduct](https://developer.1password.com/code-of-conduct/).
