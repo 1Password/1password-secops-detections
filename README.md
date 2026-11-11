@@ -44,7 +44,7 @@ Found a gap, a false positive, or a rule that could be better? See [CONTRIBUTING
 
 <sup>
 Licensed under either of <a href="LICENSE-APACHE">Apache License, Version
-2.0</a> or <a href="LICENSE-MIT">MIT license</a> at your option.
+2.0</a> or <a href="LICENSE">MIT license</a> at your option.
 </sup>
 
 <br>
