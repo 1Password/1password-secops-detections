@@ -1,0 +1,30 @@
+title: 1Password Account Recovery for Privileged User
+id: f1910102-8425-487f-b424-f1f3a05797d8
+description: |-
+  Detects account recovery being started or completed for a member of the Owners or Administrators
+  group. A recovery gives the user a new password and Secret Key with their vault access intact, so
+  a help desk tricked into recovering a privileged account hands an attacker control of the whole
+  1Password account. Fill %privileged_user_emails% with the email addresses of your owners and
+  administrators.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.t1098
+  - attack.stealth
+  - attack.t1684.001
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - user.recovery.begin
+      - user.recovery.complete
+    targets.user.email|expand: '%privileged_user_emails%'
+  condition: selection
+falsepositives:
+  - A privileged user who lost their device or forgot their password and asked for recovery
+level: high

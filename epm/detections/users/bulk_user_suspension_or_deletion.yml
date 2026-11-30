@@ -1,0 +1,55 @@
+title: 1Password User Suspended or Deleted
+id: 116208cf-b2d5-449a-a920-4a72acd3386e
+name: epm_users_suspended_or_deleted
+description: |-
+  Base rule for the bulk user suspension or deletion correlation. Matches a user being suspended or
+  deleted from the account.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.impact
+  - attack.t1531
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - user.suspend
+      - user.delete
+  condition: selection
+falsepositives:
+  - Routine offboarding
+level: informational
+---
+title: 1Password Bulk User Suspension or Deletion
+id: c6948312-95d0-4771-8988-f0f7ffb422df
+description: |-
+  Detects one actor suspending or deleting 10 or more users within an hour. An attacker with
+  administrator access can lock people out of the account to disrupt the business or slow down the
+  response to an intrusion. The correlation groups by `actor.id` because automated provisioning
+  actors have no email address. Default threshold: 10 or more suspensions or deletions by one actor
+  in 1 hour. Set the threshold (`condition`) and time window (`timespan`) for your environment
+  before deploying.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.impact
+  - attack.t1531
+correlation:
+  type: event_count
+  rules:
+    - epm_users_suspended_or_deleted
+  group-by:
+    - actor.id
+  timespan: 1h
+  condition:
+    gte: 10
+falsepositives:
+  - A layoff or reorganization processed through automated provisioning
+  - A planned cleanup of inactive users
+level: medium
