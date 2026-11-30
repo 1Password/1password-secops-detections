@@ -16,7 +16,7 @@ Open an issue and describe:
 
 ### 1. Start from an existing rule
 
-Copy a rule from `epm/detections/` or `epm/hunting/` that's close to what you want. [RULES.md](RULES.md) lists every rule by service.
+Copy a rule from `epm/detections/` or `epm/hunting/` that's close to what you want.
 
 Put your rule in `epm/detections/<service>/<rule>.yml` or `epm/hunting/<service>/<rule>.yml`, where `<service>` is the section of the [Events API v3 audit events catalog](https://www.1password.dev/events-api/v3/audit-events) that your rule's main action belongs to, in snake_case (for example `vault_item_usage` or `sso_settings`). Name the file after the behavior it detects.
 
@@ -51,7 +51,7 @@ If you can, test the converted query against real Events API v3 data in your own
 
 ### 4. Open a pull request
 
-Keep each pull request to one rule, or one closely related set of rules. Say what the rule detects, why it matters, and how you tested it. Add or update the rule's row in [RULES.md](RULES.md).
+Keep each pull request to one rule, or one closely related set of rules. Say what the rule detects, why it matters, and how you tested it.
 
 ## What makes a good rule
 

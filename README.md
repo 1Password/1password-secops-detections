@@ -32,7 +32,7 @@ The rules use the raw Events API v3 field names, such as `action`, `category`, `
 
 ### Placeholders
 
-Some rules need values only you know, such as your most sensitive vaults or your organization's email domains. Those rules use Sigma placeholders with the `|expand` modifier, for example `%sensitive_vault_ids%`. Each rule's description says what to fill in. Supply the values in a processing pipeline when you convert, with the `value_placeholders` transformation. The [example pipeline](pipelines/1password_events_v3_example.yml) has a dummy value for every placeholder. [RULES.md](RULES.md) shows which rules need placeholders.
+Some rules need values only you know, such as your most sensitive vaults or your organization's email domains. Those rules use Sigma placeholders with the `|expand` modifier, for example `%sensitive_vault_ids%`. Each rule's description says what to fill in. Supply the values in a processing pipeline when you convert, with the `value_placeholders` transformation. The [example pipeline](pipelines/1password_events_v3_example.yml) has a dummy value for every placeholder.
 
 | Placeholder | Fill with |
 | --- | --- |
@@ -58,7 +58,7 @@ Check what data your account has before you rely on a rule or backtest it. See [
 
 - **Retention:** the Events API v3 keeps 120 days of events.
 - **History start dates:** sign-in attempt events start on October 28, 2026. Item usage events start on July 9, 2026 for shared vaults and August 28, 2026 for Employee vaults. Early backtests of rules built on those events cover a shorter period.
-- **Newer features:** rules for credential broker, managed credentials, machine identities, MSP integrations, OAuth applications and grants, policy templates, and agentic autofill only produce events in accounts that use those features. [RULES.md](RULES.md) marks these rules.
+- **Newer features:** rules for credential broker, managed credentials, machine identities, MSP integrations, OAuth applications and grants, policy templates, and agentic autofill only produce events in accounts that use those features.
 - **One event per object:** v3 records one event for each affected object. If you bring thresholds over from v2 rules, expect higher counts and adjust them.
 
 ## Configuring the rules
@@ -89,7 +89,7 @@ correlation:
     gt: 10          # threshold
 ```
 
-Set `condition` and `timespan` from your own baseline before you deploy. [RULES.md](RULES.md) lists the rules that need a threshold.
+Set `condition` and `timespan` from your own baseline before you deploy. Every rule with a `correlation` section has a threshold.
 
 ### Exclusions
 
@@ -127,8 +127,6 @@ Rules live in two trees. `epm` is the 1Password Enterprise Password Manager.
 | `epm/hunting/<service>/` | Searches that need extra first-seen or anomaly logic in your SIEM before they're suitable for alerting. Use them for threat hunting, or as the base for a baseline or anomaly detection. |
 
 Each `<service>` folder matches a section of the [Events API v3 audit events catalog](https://www.1password.dev/events-api/v3/audit-events), such as `vaults`, `sign_in_attempts`, or `sso_settings`. A rule that matches actions from several sections lives in the folder of its main action.
-
-See [RULES.md](RULES.md) for a list of every rule, what it detects, its level and type, and whether it needs placeholder values.
 
 Every rule is fully generic. None of them contains internal 1Password data, customer information, or anything tied to 1Password's own environment.
 

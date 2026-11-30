@@ -19,5 +19,5 @@
 - [ ] Fields use the raw Events API v3 names
 - [ ] No real email addresses, IP addresses, vault IDs, item IDs, or account details
 - [ ] Organization-specific values use a placeholder, and the description says what to fill in
-- [ ] The rule is in `epm/detections/<service>/` (alerting) or `epm/hunting/<service>/` (needs first-seen or anomaly logic), and has a row in `RULES.md`
+- [ ] The rule is in `epm/detections/<service>/` (alerting) or `epm/hunting/<service>/` (needs first-seen or anomaly logic)
 - [ ] Commits are signed
