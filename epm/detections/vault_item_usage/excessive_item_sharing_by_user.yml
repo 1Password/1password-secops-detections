@@ -1,0 +1,52 @@
+title: 1Password Item Shared
+id: 291cb0d7-891f-4a2f-b6e0-634ccef595b7
+name: epm_vault_item_usage_item_shared
+description: |-
+  Base rule for the excessive item sharing correlation.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.exfiltration
+  - attack.t1567
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - vault-item.share
+      - vault-item.share.create
+  condition: selection
+falsepositives:
+  - Normal item sharing
+level: informational
+---
+title: 1Password Excessive Item Sharing by User
+id: cc29aa6a-af74-4095-ae80-10073f4da0be
+description: |-
+  Detects one user sharing more than 10 items within an hour. Bulk sharing can mean someone is
+  moving credentials out of 1Password to a place they control. Default threshold: more than 10
+  shares by one user in 1 hour. Set the threshold (`condition`) and time window (`timespan`) for
+  your environment before deploying.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.exfiltration
+  - attack.t1567
+correlation:
+  type: event_count
+  rules:
+    - epm_vault_item_usage_item_shared
+  group-by:
+    - actor.email
+  timespan: 1h
+  condition:
+    gt: 10
+falsepositives:
+  - A team handoff where one person shares many items at once
+  - Onboarding a contractor or vendor who needs several credentials
+level: high
