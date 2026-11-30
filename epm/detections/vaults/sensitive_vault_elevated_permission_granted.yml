@@ -1,0 +1,39 @@
+title: 1Password Elevated Permission Granted on Sensitive Vault
+id: 8d5e5629-16ac-4ce4-949d-8985f3537341
+description: |-
+  Detects a user or group gaining the manage, export or reveal-password permission on a vault that
+  holds your most sensitive secrets. An attacker or insider who grants these rights keeps durable
+  access to the vault's secrets. Fill %sensitive_vault_ids% with the vault IDs to watch.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.privilege-escalation
+  - attack.persistence
+  - attack.t1098
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - vault.access.grant
+      - vault.access.update
+    targets.vault.id|expand: '%sensitive_vault_ids%'
+  new_manage:
+    diff.new_value.aclDescription: manage
+  old_manage:
+    diff.old_value.aclDescription: manage
+  new_export:
+    diff.new_value.aclDescription: export
+  old_export:
+    diff.old_value.aclDescription: export
+  new_reveal:
+    diff.new_value.aclDescription: reveal-password
+  old_reveal:
+    diff.old_value.aclDescription: reveal-password
+  condition: selection and ((new_manage and not old_manage) or (new_export and not old_export) or (new_reveal and not old_reveal))
+falsepositives:
+  - Planned addition of a new vault administrator by the vault's owners
+level: high

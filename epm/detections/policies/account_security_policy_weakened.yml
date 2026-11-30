@@ -1,0 +1,53 @@
+title: 1Password Account Security Policy Weakened
+id: 2875ebb9-a9fb-46e3-b82a-dffc0430fb03
+description: |-
+  Detects an account policy being weakened: failed sign-in restrictions turned off, the account
+  password policy lowered to minimum, phishing detection turned off, item sharing opened to anyone,
+  enforced vault default permissions turned off, or a security settings preset turned off.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection_action:
+    action:
+      - policy.update
+      - policy.vault-default-permissions.update
+  failed_login:
+    diff.type: policy-restrict-failed-login-attempts-change
+    diff.old_value.enabled: true
+    diff.new_value.enabled: false
+  password_new_minimum:
+    diff.type: policy-account-password-change
+    diff.new_value.passwordType: minimum
+    diff.old_value.passwordType|exists: true
+  password_old_minimum:
+    diff.old_value.passwordType: minimum
+  phishing:
+    diff.type: policy-phishing-detection-change
+    diff.old_value.enabled: true
+    diff.new_value.enabled: false
+  sharing_new_anyone:
+    diff.type: policy-item-sharing-change
+    diff.new_value.sharingPermissions: anyone
+    diff.old_value.sharingPermissions|exists: true
+  sharing_old_anyone:
+    diff.old_value.sharingPermissions: anyone
+  vault_defaults:
+    diff.type: policy-vault-default-permissions-change
+    diff.old_value.enforced: true
+    diff.new_value.enforced: false
+  presets:
+    diff.type: policy-security-settings-presets-change
+    diff.old_value.enabled: true
+    diff.new_value.enabled: false
+  condition: selection_action and (failed_login or (password_new_minimum and not password_old_minimum) or phishing or (sharing_new_anyone and not sharing_old_anyone) or vault_defaults or presets)
+falsepositives:
+  - IT or security administrators deliberately changing a policy
+level: medium

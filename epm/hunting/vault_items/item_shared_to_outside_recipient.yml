@@ -1,0 +1,29 @@
+title: 1Password Item Shared to Recipient Outside the Organization
+id: 24267feb-9fd5-4784-8712-78fe0ad24b79
+description: |-
+  Detects an item share link created for an email recipient outside your organization's domains.
+  First-seen logic: the full detection alerts only when the recipient has not been seen in the
+  previous 28 days. Sigma cannot express first-seen logic, so this version matches every event and
+  is meant for hunting. To alert, implement it with your SIEM's baseline or new-value capability.
+  Fill %org_email_domains% with your domains as wildcard patterns, for example *@example.com.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.exfiltration
+  - attack.t1567
+  - detection.threat-hunting
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: vault-item.share.create
+    targets.item_share.recipient_type: email
+  filter_org:
+    targets.item_share.recipient|expand: '%org_email_domains%'
+  condition: selection and not filter_org
+falsepositives:
+  - Legitimate sharing with vendors, contractors and family, which is common
+level: low

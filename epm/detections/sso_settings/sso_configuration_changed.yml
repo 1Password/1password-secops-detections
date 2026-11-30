@@ -1,0 +1,26 @@
+title: 1Password SSO Configuration Changed
+id: accb2973-c9d6-4900-a9c7-0f3a48829bd5
+description: |-
+  Detects Unlock with SSO being enabled, disabled or updated. An attacker can repoint SSO trust to
+  an identity provider they control or weaken SSO enforcement.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.privilege-escalation
+  - attack.t1484.002
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - sso-settings.enable
+      - sso-settings.disable
+      - sso-settings.update
+  condition: selection
+falsepositives:
+  - A planned SSO rollout or identity provider migration
+level: high

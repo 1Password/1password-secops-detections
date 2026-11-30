@@ -1,0 +1,25 @@
+title: 1Password SSO Group Added or Removed
+id: 870a90aa-7337-4d77-bc10-e911b40cf74a
+description: |-
+  Detects a group being added to or removed from Unlock with SSO, which changes who signs in through
+  the identity provider and who falls back to a password.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.privilege-escalation
+  - attack.t1484.002
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - sso-settings.group.add
+      - sso-settings.group.delete
+  condition: selection
+falsepositives:
+  - Routine SSO group administration
+level: medium

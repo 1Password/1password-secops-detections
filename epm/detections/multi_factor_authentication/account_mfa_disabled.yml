@@ -1,0 +1,32 @@
+title: 1Password Account MFA Disabled
+id: 32b6ce69-46fd-490f-8a45-a7f2f96089f1
+description: |-
+  Detects two-factor authentication being disabled for the whole 1Password account, through the
+  account MFA setting, the Duo integration, or the MFA enforcement policy. Removing MFA makes stolen
+  passwords and Secret Keys enough to sign in.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.defense-impairment
+  - attack.persistence
+  - attack.t1556.006
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection_action:
+    action:
+      - account.mfa.disable
+      - duo-settings.duo.disable
+  selection_policy:
+    action: policy.update
+    diff.type: policy-mfa-change
+    diff.old_value.enforce2fa: true
+    diff.new_value.enforce2fa: false
+  condition: 1 of selection_*
+falsepositives:
+  - A planned identity change, such as a migration away from Duo
+level: high

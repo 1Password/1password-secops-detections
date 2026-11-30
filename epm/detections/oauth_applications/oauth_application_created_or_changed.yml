@@ -1,0 +1,27 @@
+title: 1Password OAuth Application Created or Changed
+id: bcab541f-499b-4a5e-a206-1f5dd6954ad6
+description: |-
+  Detects an OAuth application connected to the account being created or updated, or its client
+  credentials being changed. An attacker with administrator access can add an application, or change
+  an existing one, to keep a path into the account that survives password and session resets.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.t1098.001
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - oauth-app.create
+      - oauth-app.update
+      - oauth-app.oauth-client-credentials.update
+  condition: selection
+falsepositives:
+  - Administrators connecting or maintaining an approved integration
+  - Planned rotation of an application's client credentials
+level: medium

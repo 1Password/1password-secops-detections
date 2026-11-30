@@ -15,24 +15,120 @@ Turning on a new log source is the easy part. Writing detections for it from scr
 
 ## Why Sigma
 
-Every rule is written in [Sigma](https://sigmahq.io/docs/basics/rules.html), an open, vendor-agnostic detection format. One Sigma rule converts to Splunk, Microsoft Sentinel, Elastic, Datadog, and most other SIEMs, so you can use these rules in whatever SIEM you already run.
+Every rule is written in [Sigma](https://sigmahq.io/docs/basics/rules.html), an open, vendor-agnostic detection format. One Sigma rule converts to Splunk, Microsoft Sentinel, Elastic, and most other SIEMs, so you can use these rules in whatever SIEM you already run.
 
 ## Using the rules
 
 1. Send your 1Password Events API v3 data to your SIEM.
 2. Install [sigma-cli](https://github.com/SigmaHQ/sigma-cli) and the backend for your SIEM.
-3. Convert the rules and load them into your SIEM.
+3. Copy [`pipelines/1password_events_v3_example.yml`](pipelines/1password_events_v3_example.yml) and edit it for your environment (see [Configuring the rules](#configuring-the-rules)).
+4. Convert the rules and load them into your SIEM. Start with `epm/detections/` for alerting. Add `epm/hunting/` when you're ready to build the extra logic those searches need.
 
-The rules use the raw Events API v3 field names, such as `action`, `category`, and `actor.email`. If your SIEM renames fields at ingest, map them with a Sigma processing pipeline when you convert.
+```bash
+sigma convert -t <your-backend> -p pipelines/1password_events_v3_example.yml epm/detections/
+```
 
-Some rules need values only you know, such as your most sensitive vaults or your organization's email domains. Those rules use Sigma placeholders, which you fill in when you convert.
+The rules use the raw Events API v3 field names, such as `action`, `category`, `actor.email`, and `targets.vault.id`. If your SIEM renames fields at ingest, map them with a Sigma processing pipeline when you convert. `targets` is an array in v3 events, so make sure a field like `targets.vault.id` matches any element of that array in your SIEM.
+
+### Placeholders
+
+Some rules need values only you know, such as your most sensitive vaults or your organization's email domains. Those rules use Sigma placeholders with the `|expand` modifier, for example `%sensitive_vault_ids%`. Each rule's description says what to fill in. Supply the values in a processing pipeline when you convert, with the `value_placeholders` transformation. The [example pipeline](pipelines/1password_events_v3_example.yml) has a dummy value for every placeholder. [RULES.md](RULES.md) shows which rules need placeholders.
+
+| Placeholder | Fill with |
+| --- | --- |
+| `%sensitive_vault_ids%` | IDs of the vaults that hold your most sensitive secrets |
+| `%break_glass_item_ids%` | IDs of the items that hold break-glass credentials |
+| `%privileged_user_emails%` | Email addresses of your owners and administrators |
+| `%admin_group_ids%` | The ID of the Administrators group in each of your accounts |
+| `%owner_group_ids%` | The ID of the Owners group in each of your accounts |
+| `%org_email_domains%` | Your email domains as wildcards, for example `*@example.com` |
+| `%github_orgs%` | Your GitHub organization names |
+| `%pinned_service_account_ids%` | Actor IDs of service accounts that should only run from known hosts |
+| `%pinned_service_account_ips%` | IP addresses of those hosts |
+
+### Rule types
+
+- **Single-event rules** match one event, such as an SSO configuration change.
+- **Correlation rules** use [Sigma correlations](https://sigmahq.io/docs/meta/correlations.html) to match a count or a combination of events within a time window, such as a burst of failed sign-ins followed by a success. Each correlation file holds the correlation and the base rules it uses. Some SIEM backends can't convert Sigma correlation rules, so check your backend's correlation support before you deploy them. Account Takeover Sequence After Recovery or Email Change also uses correlation field aliases, which fewer backends support.
+- **Hunting rules** live in `epm/hunting/`, are tagged `detection.threat-hunting`, and are set to a low level. Some detections need first-seen or anomaly logic that Sigma can't express, such as "alert when this user does something for the first time in 28 days". The hunting version matches the underlying events, and its description explains the missing logic so you can add it with your SIEM's baseline, new-value, or anomaly features.
+
+## Data availability
+
+Check what data your account has before you rely on a rule or backtest it. See [Events API v3 data availability](https://www.1password.dev/events-api/v3/data-availability) for details.
+
+- **Retention:** the Events API v3 keeps 120 days of events.
+- **History start dates:** sign-in attempt events start on October 28, 2026. Item usage events start on July 9, 2026 for shared vaults and August 28, 2026 for Employee vaults. Early backtests of rules built on those events cover a shorter period.
+- **Newer features:** rules for credential broker, managed credentials, machine identities, MSP integrations, OAuth applications and grants, policy templates, and agentic autofill only produce events in accounts that use those features. [RULES.md](RULES.md) marks these rules.
+- **One event per object:** v3 records one event for each affected object. If you bring thresholds over from v2 rules, expect higher counts and adjust them.
+
+## Configuring the rules
+
+These rules are a starting point. You decide how sensitive they are, what counts as known-good activity, and how urgent each alert is.
+
+### Example pipeline
+
+[`pipelines/1password_events_v3_example.yml`](pipelines/1password_events_v3_example.yml) is a pySigma processing pipeline to copy and edit. It:
+
+- Scopes every rule to where your 1Password events live, by adding a condition such as `index=1password`. Change the field and value to match your SIEM.
+- Fills every placeholder with dummy values such as `*@example.com`. Replace them with your own.
+- Includes a commented field mapping, for SIEMs that rename Events API v3 fields at ingest.
+
+### Thresholds and time windows
+
+You must set the threshold and time window for every correlation rule. Each one ships with a default value so it validates and converts, and its description states that default. The defaults aren't based on your environment. They live in the `correlation` block of the rule file:
+
+```yaml
+correlation:
+  type: event_count
+  rules:
+    - epm_vault_item_usage_item_shared
+  group-by:
+    - actor.email
+  timespan: 1h      # time window
+  condition:
+    gt: 10          # threshold
+```
+
+Set `condition` and `timespan` from your own baseline before you deploy. [RULES.md](RULES.md) lists the rules that need a threshold.
+
+### Exclusions
+
+To suppress known-good activity without editing a rule, write a [Sigma filter](https://sigmahq.io/docs/meta/filters.html) and pass it when you convert. A filter names the rule it applies to, by `id` or `name`. For a correlation rule, name the base rule. This example stops a known automation account from counting toward Excessive Item Sharing by User:
+
+```yaml
+title: Exclude sharing automation from Excessive Item Sharing by User
+logsource:
+  product: 1password
+  service: audit
+filter:
+  rules:
+    - epm_vault_item_usage_item_shared
+  selection:
+    actor.email: sharing-bot@example.com
+  condition: not selection
+```
+
+```bash
+sigma convert -t <your-backend> -p pipelines/1password_events_v3_example.yml \
+  --filter filters/exclude_sharing_automation.yml epm/detections/
+```
+
+### Levels
+
+Each rule's `level` reflects how serious the behavior usually is. Change it to fit your own triage process, for example raising a rule for an account you consider critical or lowering one that's routine for your team.
 
 ## What's in this repository
 
+Rules live in two trees. `epm` is the 1Password Enterprise Password Manager.
+
 | Folder | What's in it |
 | --- | --- |
-| `rules/` | Detections that work as-is |
-| `rules-placeholder/` | Detections that need your environment's values before they run |
+| `epm/detections/<service>/` | Rules for alerting. Single-event and correlation rules that work once you set any placeholders and thresholds. |
+| `epm/hunting/<service>/` | Searches that need extra first-seen or anomaly logic in your SIEM before they're suitable for alerting. Use them for threat hunting, or as the base for a baseline or anomaly detection. |
+
+Each `<service>` folder matches a section of the [Events API v3 audit events catalog](https://www.1password.dev/events-api/v3/audit-events), such as `vaults`, `sign_in_attempts`, or `sso_settings`. A rule that matches actions from several sections lives in the folder of its main action.
+
+See [RULES.md](RULES.md) for a list of every rule, what it detects, its level and type, and whether it needs placeholder values.
 
 Every rule is fully generic. None of them contains internal 1Password data, customer information, or anything tied to 1Password's own environment.
 
