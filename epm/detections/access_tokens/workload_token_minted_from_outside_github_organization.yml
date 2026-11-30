@@ -1,0 +1,27 @@
+title: 1Password Workload Token Minted from Outside GitHub Organization
+id: 319afe98-59e1-4b40-b164-452ded94cb0f
+description: |-
+  Detects a workload identity minting an API access token for a GitHub Actions run in a repository
+  outside your GitHub organizations. A trust policy that accepts outside repositories lets anyone's
+  workflow pull your secrets. Fill %github_orgs% with your GitHub organization names.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.t1528
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: api-access-token.api.create
+    targets.oidc_standard_claims.iss: 'https://token.actions.githubusercontent.com'
+    targets.github_actions_claims.repository_owner|exists: true
+  filter_own_org:
+    targets.github_actions_claims.repository_owner|expand: '%github_orgs%'
+  condition: selection and not filter_own_org
+falsepositives:
+  - A workload that intentionally trusts a repository in another organization you own
+level: high
