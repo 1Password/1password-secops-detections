@@ -1,0 +1,24 @@
+title: 1Password User Added to Owners Group
+id: 37250e11-641b-4fa3-bb40-28deb91b721c
+description: |-
+  Detects a user being added to the Owners group, which grants full control of the 1Password
+  account. Fill %owner_group_ids% with the group ID of your Owners group in each account.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: group.access.grant
+    targets.group.id|expand: '%owner_group_ids%'
+  condition: selection
+falsepositives:
+  - A planned ownership change
+level: critical

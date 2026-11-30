@@ -1,0 +1,22 @@
+title: 1Password Email Notification Recipient Removed
+id: baa253a6-a7ad-4b50-af30-9984032157e1
+description: |-
+  Detects a recipient being removed from the account's email notification settings. An attacker can
+  remove security contacts so that alerts about their activity go unseen.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: settings.email-notification-settings.remove
+  condition: selection
+falsepositives:
+  - An administrator updating notification recipients after a staff change
+level: high

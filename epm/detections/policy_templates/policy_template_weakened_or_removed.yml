@@ -1,0 +1,28 @@
+title: 1Password Policy Template Weakened or Removed
+id: 00481edd-84f2-404b-a471-535195835630
+description: |-
+  Detects a policy template being made overridable, a policy being removed from a template, a
+  template being removed from a child account, or a template being deleted. Each one lets child
+  accounts run without the policies the parent account set, so an attacker can use them to weaken
+  security across every account the template covers.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - policy-template.override.allow
+      - policy-template.policy.remove
+      - policy-template.child-account.remove
+      - policy-template.delete
+  condition: selection
+falsepositives:
+  - Administrators restructuring policy templates or offboarding a child account
+level: medium

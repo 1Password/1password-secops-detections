@@ -1,0 +1,23 @@
+title: 1Password Account Firewall Rules Changed
+id: 4caa7cd7-4dd3-4006-b327-e860fb49d519
+description: |-
+  Detects the account's firewall rules being changed. Firewall rules decide which locations and IP
+  addresses can sign in, so an attacker can loosen them to allow their own location or remove a
+  block that keeps them out.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: account.firewall-rules.update
+  condition: selection
+falsepositives:
+  - An administrator updating allowed locations or IP ranges, for example after an office move
+level: medium
