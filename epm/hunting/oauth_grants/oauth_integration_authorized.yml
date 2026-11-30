@@ -1,0 +1,27 @@
+title: 1Password OAuth Integration Authorized
+id: 614d16fa-8adf-4cc1-a908-f9f592fac7b8
+description: |-
+  Detects a user authorizing an OAuth integration. An attacker can trick a user into authorizing an
+  integration they control, which then gets a token to act for that user. First-seen logic: the full
+  detection alerts only when the OAuth client (`targets.oauth_grant.client_id`) in this account has
+  not been seen in the previous 90 days. Sigma cannot express first-seen logic, so this version
+  matches every event and is meant for hunting. To alert, implement it with your SIEM's baseline or
+  new-value capability.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.t1528
+  - detection.threat-hunting
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: oauth-grant.create
+  condition: selection
+falsepositives:
+  - Users connecting approved integrations
+level: low
