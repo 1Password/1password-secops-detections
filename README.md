@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-[![EventTypes](https://img.shields.io/badge/docs-1password_event_types-blue)][eventtypes]
+[![EventTypes](https://img.shields.io/badge/docs-1password_event_types-blue)][eventtypes] [![DeviceTrustAuditLog](https://img.shields.io/badge/docs-device_trust_audit_log-blue)][devicetrustauditlog]
 
 # 1Password SecOps Detections
 
@@ -162,3 +162,4 @@ be dual licensed as above, without any additional terms or conditions.
 </sub>
 
 [eventtypes]: https://www.1password.dev/events-api/v3/audit-events
+[devicetrustauditlog]: https://support.1password.com/device-trust-audit-log/
