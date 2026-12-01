@@ -1,0 +1,29 @@
+title: 1Password Access Granted or Changed on Sensitive Vault
+id: fc45494b-75cd-42b9-bfa5-a448db978c1c
+description: |-
+  Detects a user or group being granted access, or having its access changed, on a vault that holds
+  your most sensitive secrets. Access to these vaults lets someone read or change the secrets in
+  them, and the change looks like routine administration. Fill %sensitive_vault_ids% with the vault
+  IDs to watch.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - vault.access.grant
+      - vault.access.update
+    targets.vault.id|expand: '%sensitive_vault_ids%'
+  condition: selection
+falsepositives:
+  - Planned onboarding or offboarding of vault members by the vault's owners
+  - Re-saving an existing share without changing its permissions
+level: medium

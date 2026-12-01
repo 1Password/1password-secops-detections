@@ -1,0 +1,23 @@
+title: 1Password Agentic Autofill Grant from Sensitive Vault
+id: 9e76fad9-08b2-4541-96f7-55f0a65189bf
+description: |-
+  Detects an item from a vault that holds your most sensitive secrets being granted to an AI agent
+  through agentic autofill. Fill %sensitive_vault_ids% with the vault IDs to watch.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.t1555.005
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: vault-item.agentic-autofill.grant
+    targets.vault.id|expand: '%sensitive_vault_ids%'
+  condition: selection
+falsepositives:
+  - An administrator testing agentic autofill with an item in one of these vaults
+level: high

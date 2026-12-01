@@ -1,0 +1,57 @@
+title: 1Password Destructive Vault, Item or Group Action
+id: 993007c1-dab9-467a-88dc-993e0d57b0ae
+name: epm_vaults_destructive_action
+description: |-
+  Base rule for the bulk destructive activity correlation. Matches deletes, purges and access
+  revocations on vaults, items and groups.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.impact
+  - attack.t1485
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - vault.delete
+      - vault.purge
+      - vault-item.purge
+      - vault.access.revoke
+      - group.delete
+      - group.purge
+  condition: selection
+falsepositives:
+  - A planned cleanup
+level: informational
+---
+title: 1Password Bulk Destructive Vault Activity
+id: cc06bdd0-a651-4bda-a758-cc65e045a373
+description: |-
+  Detects one actor performing 10 or more destructive actions on vaults, items or groups within an
+  hour. A burst of deletes, purges or access revocations can mean an attacker or departing insider
+  is destroying data or locking others out. Default threshold: 10 or more events from one actor in 1
+  hour. Set the threshold (`condition`) and time window (`timespan`) for your environment before
+  deploying.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.impact
+  - attack.t1485
+correlation:
+  type: event_count
+  rules:
+    - epm_vaults_destructive_action
+  group-by:
+    - actor.email
+  timespan: 1h
+  condition:
+    gte: 10
+falsepositives:
+  - A planned cleanup, such as archiving a project's vaults or removing groups after a reorganization
+level: medium
