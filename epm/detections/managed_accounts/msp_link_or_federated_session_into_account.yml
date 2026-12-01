@@ -1,0 +1,35 @@
+title: 1Password MSP Link or Federated Session into Account
+id: ff1ce70c-67d5-4ebb-ad76-0fbdff4fba37
+description: |-
+  Detects a managed service provider (MSP) link or integration being set up, a federated session
+  being launched, or managed account permissions being changed. These give an outside organization
+  access to the account. Accounts that do not use an MSP should never see these events.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.initial-access
+  - attack.t1199
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - msp-link-request.accept
+      - msp-link-request.finalize
+      - msp-integration.create
+      - msp-integration.credentials.update
+      - msp-integration.customer.link
+      - managed-account.create
+      - federated-session.launch
+      - managed-account.managed-account-permissions.update
+      - user.managed-account-permissions.update
+      - group.managed-account-permissions.update
+      - managed-account.permission.update
+      - vault.copy-to-managed-account
+  condition: selection
+falsepositives:
+  - Routine activity in accounts that work with an MSP. Tune or disable this rule if you use one
+level: high

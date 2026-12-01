@@ -1,0 +1,26 @@
+title: 1Password Invitation to External Email Address
+id: 0c2b499d-df18-4079-94c6-980890526705
+description: |-
+  Detects an invitation to join the 1Password account sent to an email address outside your
+  organization's domains. An attacker can invite an address they control to keep access. Fill
+  %org_email_domains% with your domains as wildcard patterns, for example *@example.com.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.t1136.003
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: invitation.create
+  filter_org:
+    targets.invitation.email|expand: '%org_email_domains%'
+  condition: selection and not filter_org
+falsepositives:
+  - Invitations to company addresses on domains you have not listed
+  - A planned invitation for a contractor or vendor
+level: high
