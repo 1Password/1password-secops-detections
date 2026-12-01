@@ -1,6 +1,6 @@
 [![EventTypes](https://img.shields.io/badge/docs-1password_event_types-blue)][eventtypes]
 
-# 1Password OOTB Detection Rules
+# 1Password SecOps Detections
 
 Out-of-the-box detection rules for 1Password Events API v3 and the Unified Audit Log, written and maintained by the 1Password Security Operations team.
 
@@ -124,7 +124,7 @@ Each rule's `level` reflects how serious the behavior usually is. Change it to f
 
 ## What's in this repository
 
-Rules live in two trees. `epm` is the 1Password Enterprise Password Manager.
+Rules are organized by 1Password product, and each product folder has a README that describes the product. `epm` is the 1Password Enterprise Password Manager. `device_trust` is a placeholder for rules that are coming soon.
 
 | Folder | What's in it |
 | --- | --- |
@@ -154,4 +154,4 @@ for inclusion in this crate by you, as defined in the Apache-2.0 license, shall
 be dual licensed as above, without any additional terms or conditions.
 </sub>
 
-[eventtypes]: https://www.1password.dev/events-api/audit-events#read-an-event-object
+[eventtypes]: https://www.1password.dev/events-api/v3/audit-events

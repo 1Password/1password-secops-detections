@@ -1,4 +1,4 @@
-# Contributing to 1Password OOTB Detection Rules
+# Contributing to 1Password SecOps Detections
 
 Thanks for your interest in improving these rules. The most useful contributions are reports of false positives or gaps in coverage, and new or improved rules for 1Password Events API v3 data.
 
