@@ -124,7 +124,7 @@ Each rule's `level` reflects how serious the behavior usually is. Change it to f
 
 ## What's in this repository
 
-Rules live in two trees. `epm` is the 1Password Enterprise Password Manager.
+Rules are organized by 1Password product, and each product folder has a README that describes the product. `epm` is the 1Password Enterprise Password Manager. `device_trust` and `saas_manager` are placeholders for rules that are coming soon.
 
 | Folder | What's in it |
 | --- | --- |
