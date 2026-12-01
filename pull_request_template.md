@@ -15,8 +15,9 @@
 ## Checklist
 
 - [ ] `sigma check` passes
-- [ ] New rules have a new UUID and `status: experimental`; changed rules keep their `id`
+- [ ] New rules have a new UUID; changed rules keep their `id`
 - [ ] Fields use the raw Events API v3 names
 - [ ] No real email addresses, IP addresses, vault IDs, item IDs, or account details
-- [ ] Organization-specific values use a placeholder, and the rule is in `rules-placeholder/`
+- [ ] Organization-specific values use a placeholder, and the description says what to fill in
+- [ ] The rule is in `epm/detections/<service>/` (alerting) or `epm/hunting/<service>/` (needs first-seen or anomaly logic)
 - [ ] Commits are signed
