@@ -1,9 +1,10 @@
 title: 1Password Device Authorization for Privileged User
 id: 7e0e6ac3-72d9-43b6-b5f2-398aca14d1b0
 description: |-
-  Detects a device being added, updated or reauthorized for a member of the Owners or Administrators
-  group. An attacker who takes over a privileged account usually adds a device they hold. Fill
-  %privileged_user_emails% with the email addresses of your owners and administrators.
+  Detects a device being added, updated, reauthorized, or enrolled as a trusted device for a member of
+  the Owners or Administrators group. An attacker who takes over a privileged account usually adds a
+  device they hold. Fill %privileged_user_emails% with the email addresses of your owners and
+  administrators.
 references:
   - https://www.1password.dev/events-api/v3/audit-events
 author: 1Password Security Operations
@@ -21,9 +22,11 @@ detection:
       - device.create
       - device.update
       - device.reauth
+      - user.trusted-device.enroll
     targets.user.email|expand: '%privileged_user_emails%'
   condition: selection
 falsepositives:
   - A privileged user setting up a new laptop or phone, or reinstalling 1Password
   - Device reauthorization after a browser or app update
+  - A privileged user enrolling their own device for trusted-device sign-in
 level: medium
