@@ -1,0 +1,116 @@
+title: 1Password Account Recovery, Email Change or Secret Key Change
+id: db88a8cf-f747-4d9d-8529-441f5ccd7df7
+name: epm_users_ato_account_change
+description: |-
+  Base rule for the account takeover sequence: the account change step.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.t1098
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - user.recovery.complete
+      - email-change.complete
+      - user.secret-key.update
+  condition: selection
+falsepositives:
+  - Legitimate recovery or account change
+level: informational
+---
+title: 1Password New Device Added
+id: b76778e3-de97-4d82-8447-800a873f80dc
+name: epm_users_ato_new_device
+description: |-
+  Base rule for the account takeover sequence: the new device step.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.t1098.005
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - device.create
+      - user.trusted-device.enroll
+  condition: selection
+falsepositives:
+  - A user setting up a new device
+level: informational
+---
+title: 1Password Item or Vault Exported
+id: b923fa25-99a3-4272-84ea-0a464a0a8fa1
+name: epm_users_ato_export
+description: |-
+  Base rule for the account takeover sequence: the credentials out step.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.t1555.005
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - vault-item.export
+      - vault.export
+  condition: selection
+falsepositives:
+  - A user exporting their own data
+level: informational
+---
+title: 1Password Account Takeover Sequence After Recovery or Email Change
+id: 6e27154f-bc58-4247-8887-6c7ec7e50d4a
+description: |-
+  Detects an account recovery, email change or Secret Key change, a new device, and an export, all
+  for the same user within 4 hours. Each step is common alone. Together they are an attacker's path:
+  take control of the account, add a device they hold, then pull credentials out. The recovery event
+  names the recovered user in targets.user.email, because the actor is often the admin who ran it.
+  The full detection also requires the steps in order and also treats reveals across 3 or more
+  vaults as the final step. Sigma temporal correlation does not enforce order and cannot mix a count
+  condition into one step, so this version is broader on order and narrower on the final step.
+  Default time window: all three steps within 4 hours. Set the time window (`timespan`) for your
+  environment before deploying.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.t1098
+  - attack.credential-access
+  - attack.t1555.005
+correlation:
+  type: temporal
+  rules:
+    - epm_users_ato_account_change
+    - epm_users_ato_new_device
+    - epm_users_ato_export
+  aliases:
+    user:
+      epm_users_ato_account_change: targets.user.email
+      epm_users_ato_new_device: actor.email
+      epm_users_ato_export: actor.email
+  group-by:
+    - user
+    - context.account.id
+  timespan: 4h
+falsepositives:
+  - A user who completes a legitimate recovery, sets up a new laptop and then exports a vault
+  - A user who changes their email address and then exports a vault
+level: high

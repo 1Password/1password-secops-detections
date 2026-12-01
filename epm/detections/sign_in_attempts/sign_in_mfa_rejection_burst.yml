@@ -1,0 +1,57 @@
+title: 1Password Sign-In MFA Failed
+id: e31f1dcb-8309-4846-b308-273b86752f06
+name: epm_sign_in_attempts_mfa_rejected
+description: |-
+  Base rule for the MFA rejection burst correlation.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.t1621
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: sign-in.evaluate
+    targets.sign_in.stage: mfa
+    outcome.reason:
+      - factor-rejected
+      - challenge-expired
+      - factor-invalid
+  condition: selection
+falsepositives:
+  - A user missing an MFA prompt
+level: informational
+---
+title: 1Password Sign-In MFA Failure Burst
+id: 5259d498-93de-41b5-9815-975b5a174ab9
+description: |-
+  Detects 3 or more MFA rejections, timeouts, or invalid codes on sign-ins for the same user within
+  an hour, which can mean an attacker with the password is pushing MFA prompts hoping the user
+  accepts one, or guessing one-time codes. Default threshold: 3 or more rejections, timeouts, or
+  invalid codes for one user in 1 hour. Set the threshold (`condition`) and time window (`timespan`)
+  for your environment before deploying.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.t1621
+correlation:
+  type: event_count
+  rules:
+    - epm_sign_in_attempts_mfa_rejected
+  group-by:
+    - actor.email
+    - context.account.id
+  timespan: 1h
+  condition:
+    gte: 3
+falsepositives:
+  - A user missing or ignoring several push prompts in a row
+  - A user mistyping their one-time code several times
+level: medium

@@ -1,0 +1,26 @@
+title: 1Password User MFA or Passkey Removed
+id: 560fa650-ddb9-4137-90a4-311b3ef1f88a
+description: |-
+  Detects a user's two-factor authentication being disabled or a passkey being deleted. An attacker
+  who controls an account can remove the owner's factor and enroll their own.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.credential-access
+  - attack.defense-impairment
+  - attack.persistence
+  - attack.t1556.006
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - user.mfa.disable
+      - user.passkey.delete
+  condition: selection
+falsepositives:
+  - A user removing an old authenticator or passkey after replacing a phone or security key
+level: medium
