@@ -1,0 +1,30 @@
+title: 1Password Workload Identity Provider or OIDC Issuer Changed
+id: 497eee9d-6c34-4155-8ab6-1431111a6e34
+description: |-
+  Detects a workload identity provider or OIDC issuer being registered, modified or deleted. An
+  attacker who adds or repoints an issuer can mint tokens for workloads from infrastructure they
+  control.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.privilege-escalation
+  - attack.t1484.002
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - machine-identity.workload-identity-provider.create
+      - machine-identity.workload-identity-provider.update
+      - machine-identity.workload-identity-provider.delete
+      - oidc-issuer.create
+      - oidc-issuer.update
+      - oidc-issuer.delete
+  condition: selection
+falsepositives:
+  - A platform engineer setting up or renaming an identity provider or issuer
+level: high
