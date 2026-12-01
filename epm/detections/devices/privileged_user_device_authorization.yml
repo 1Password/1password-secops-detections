@@ -21,7 +21,7 @@ detection:
       - device.create
       - device.update
       - device.reauth
-    actor.email|expand: '%privileged_user_emails%'
+    targets.user.email|expand: '%privileged_user_emails%'
   condition: selection
 falsepositives:
   - A privileged user setting up a new laptop or phone, or reinstalling 1Password
