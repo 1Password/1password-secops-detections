@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/1password-wordmark-cloud.svg">
+    <img src=".github/assets/1password-wordmark-iron-ore.svg" alt="1Password" width="300">
+  </picture>
+</p>
+
 [![EventTypes](https://img.shields.io/badge/docs-1password_event_types-blue)][eventtypes]
 
 # 1Password SecOps Detections
