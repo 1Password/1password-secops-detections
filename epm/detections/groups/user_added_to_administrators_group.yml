@@ -1,0 +1,25 @@
+title: 1Password User Added to Administrators Group
+id: 321a0caa-4b68-4ffe-a75e-5986d38a4124
+description: |-
+  Detects a user being added to the Administrators group, which grants control over users, groups
+  and account settings. Fill %admin_group_ids% with the group ID of your Administrators group in
+  each account.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: group.access.grant
+    targets.group.id|expand: '%admin_group_ids%'
+  condition: selection
+falsepositives:
+  - A planned addition, such as a new member of the IT or security team
+level: high

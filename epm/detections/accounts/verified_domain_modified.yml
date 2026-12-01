@@ -1,0 +1,26 @@
+title: 1Password Verified Domain Modified
+id: 4ae9a1fa-ce86-4d22-898c-d18e93770c74
+description: |-
+  Detects a verified domain being added, updated or removed. Verified domains control which email
+  addresses the account trusts, so changing them can let an attacker bring in accounts they control.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.defense-impairment
+  - attack.privilege-escalation
+  - attack.t1484.002
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action:
+      - account.verified-domain.create
+      - account.verified-domain.update
+      - account.verified-domain.delete
+  condition: selection
+falsepositives:
+  - A planned domain change, such as adding a domain after an acquisition
+level: high
