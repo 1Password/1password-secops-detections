@@ -1,0 +1,26 @@
+title: 1Password Account Report Exported
+id: b25122cf-e07b-4bdf-9975-b7b5c74a41d3
+description: |-
+  Detects an account report being exported. Reports list users, vaults and access, which helps an
+  attacker plan their next step. First-seen logic: the full detection alerts only when the actor
+  exporting the report has not been seen in the previous 28 days. Sigma cannot express first-seen
+  logic, so this version matches every event and is meant for hunting. To alert, implement it with
+  your SIEM's baseline or new-value capability.
+references:
+  - https://www.1password.dev/events-api/v3/audit-events
+author: 1Password Security Operations
+date: 2026-11-30
+tags:
+  - attack.discovery
+  - attack.t1087.004
+  - detection.threat-hunting
+logsource:
+  product: 1password
+  service: audit
+detection:
+  selection:
+    action: report.export
+  condition: selection
+falsepositives:
+  - Security or IT staff exporting reports for audits or reviews
+level: low
