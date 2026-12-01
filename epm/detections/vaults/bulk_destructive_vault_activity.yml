@@ -22,7 +22,6 @@ detection:
       - vault-item.purge
       - vault.access.revoke
       - group.delete
-      - group.purge
   condition: selection
 falsepositives:
   - A planned cleanup
