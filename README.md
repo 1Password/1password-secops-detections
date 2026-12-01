@@ -28,7 +28,11 @@ Every rule is written in [Sigma](https://sigmahq.io/docs/basics/rules.html), an 
 sigma convert -t <your-backend> -p pipelines/1password_events_v3_example.yml epm/detections/
 ```
 
-The rules use the raw Events API v3 field names, such as `action`, `category`, `actor.email`, and `targets.vault.id`. If your SIEM renames fields at ingest, map them with a Sigma processing pipeline when you convert. `targets` is an array in v3 events, so make sure a field like `targets.vault.id` matches any element of that array in your SIEM.
+The rules use the raw Events API v3 field names, such as `action`, `category`, `actor.email`, and `targets.vault.id`. If your SIEM renames fields at ingest, map them with a Sigma processing pipeline when you convert. `targets` is an array in v3 events, so make sure a field like `targets.vault.id` matches any element of that array in your SIEM. How you do that depends on the SIEM:
+
+- **Splunk** extracts JSON array fields with `{}` in the name, so `targets.vault.id` becomes `targets{}.vault.id`. Uncomment the Splunk block in the [example pipeline](pipelines/1password_events_v3_example.yml) to rename every `targets.*` field when you convert. See [spath](https://help.splunk.com/en/splunk-cloud-platform/spl-search-reference/10.6/search-commands/spath) for how Splunk names array fields.
+- **Microsoft Sentinel** (KQL) needs `targets` expanded before the rule conditions can match. Expand it with [`mv-expand`](https://learn.microsoft.com/en-us/kusto/query/mv-expand-operator), or in a parser function, before the converted query runs.
+- **Other SIEMs**: map `targets.*` to however your SIEM flattens JSON arrays.
 
 ### Placeholders
 
