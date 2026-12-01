@@ -1,8 +1,8 @@
-title: 1Password Vault or Group Purged
+title: 1Password Vault Purged
 id: 4af2cc1b-780f-45d4-8300-ab05fe4c4740
 description: |-
-  Detects an irreversible purge of a vault or a group. Purges cannot be undone, so an attacker can
-  use them to destroy data or remove evidence.
+  Detects an irreversible purge of a vault. Purges cannot be undone, so an attacker can use them to
+  destroy data or remove evidence.
 references:
   - https://www.1password.dev/events-api/v3/audit-events
 author: 1Password Security Operations
@@ -17,8 +17,7 @@ detection:
   selection:
     action:
       - vault.purge
-      - group.purge
   condition: selection
 falsepositives:
-  - A planned cleanup, such as removing a retired project's vaults or groups
+  - A planned cleanup, such as removing a retired project's vaults
 level: high
