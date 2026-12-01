@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-[![EPMAuditEvents](https://img.shields.io/badge/docs-epm_audit_events-blue)][eventtypes] [![DeviceTrustAuditEvents](https://img.shields.io/badge/docs-device_trust_audit_events-blue)][devicetrustauditlog]
+[![1PasswordAuditEvents](https://img.shields.io/badge/docs-1password_audit_events-blue)][eventtypes] [![DeviceTrustAuditEvents](https://img.shields.io/badge/docs-device_trust_audit_events-blue)][devicetrustauditlog]
 
 # 1Password SecOps Detections
 
