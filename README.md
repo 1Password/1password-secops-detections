@@ -71,7 +71,7 @@ Check what data your account has before you rely on a rule or backtest it. See [
 - **Retention:** the Events API v3 keeps 120 days of events.
 - **History start dates:** sign-in attempt events start on October 28, 2026. Item usage events start on July 9, 2026 for shared vaults and August 28, 2026 for Employee vaults. Early backtests of rules built on those events cover a shorter period.
 - **Newer features:** rules for credential broker, managed credentials, machine identities, MSP integrations, OAuth applications and grants, and agentic autofill only produce events in accounts that use those features.
-- **Counts can differ from v2:** for some actions, v3 records one event for each affected object where v1 and v2 recorded one event, such as removing devices or purging items. If you bring thresholds over from v2 rules, check them against your v3 data.
+- **One event per affected object:** for some actions, such as removing devices or purging items, v3 records one event for each affected object. Set correlation thresholds from your own v3 data.
 
 ## Configuring the rules
 
